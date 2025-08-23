@@ -15,9 +15,8 @@ app = FastAPI(title="Jacksonville Neighborhoods API")
 DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
 os.makedirs(DATA_DIR, exist_ok=True)
 
-# TIGER/Line shapefile for Duval County tracts, 2024
-# Replace <URL> with actual TIGER ZIP for tracts
-TIGER_ZIP_URL = "https://www2.census.gov/geo/tiger/TIGER2024/TRACT/tl_2024_12031_tract.zip"
+# TIGER/Line shapefile for Duval County county subdivisions, 2024
+TIGER_ZIP_URL = "https://www2.census.gov/geo/tiger/TIGER2024/COUSUB/tl_2024_12_cousub.zip"
 ZIP_PATH = os.path.join(DATA_DIR, "tl_2024_12031_tract.zip")
 SHAPEFILE_PATH = os.path.join(DATA_DIR, "tl_2024_12031_tract.shp")
 
