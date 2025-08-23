@@ -2,8 +2,8 @@ fastapi
 uvicorn
 geopandas
 pandas
-requests
 numpy
+requests
 shapely
 pyproj
 fiona
