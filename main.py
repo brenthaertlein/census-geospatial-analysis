@@ -1,4 +1,5 @@
 import os
+import json
 import zipfile
 import requests
 import geopandas as gpd
@@ -12,23 +13,8 @@ app = FastAPI(title="Jacksonville Neighborhoods API")
 # ------------------------
 # 1. Paths and TIGER URL
 # ------------------------
-os.makedirs(DATA_DIR, exist_ok=True)
-
-# TIGER/Line shapefile for Duval County county subdivisions, 2024
-TIGER_ZIP_URL = "https://www2.census.gov/geo/tiger/TIGER2024/COUSUB/tl_2024_12_cousub.zip"
-ZIP_PATH = os.path.join(DATA_DIR, "tl_2024_12031_tract.zip")
 ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
-SHAPEFILE_PATH = os.path.join(ROOT_DIR, "tl_2024_12031_tract.shp")
-
-# Download if not exists
-if not os.path.exists(SHAPEFILE_PATH):
-    print("Downloading TIGER shapefile...")
-    r = requests.get(TIGER_ZIP_URL)
-    with open(ZIP_PATH, "wb") as f:
-        f.write(r.content)
-    with zipfile.ZipFile(ZIP_PATH, "r") as zip_ref:
-        zip_ref.extractall(DATA_DIR)
-    print("Shapefile downloaded and extracted.")
+SHAPEFILE_PATH = os.path.join(ROOT_DIR, "tl_2024_12_cousub.shp")
 
 # ------------------------
 # 2. Load shapefile
@@ -55,12 +41,14 @@ acs_vars = {
 state_fips = "12"
 county_fips = "031"
 vars_str = ",".join(acs_vars.keys())
-url = f"https://api.census.gov/data/2023/acs/acs5?get={vars_str}&for=tract:*&in=state:{state_fips}+county:{county_fips}"
+url = f"https://api.census.gov/data/2023/acs/acs5?get={vars_str}&for=county%20subdivision:*&in=state:{state_fips}+county:{county_fips}"
 r = requests.get(url)
 data = r.json()
 columns = data[0]
 df_acs = pd.DataFrame(data[1:], columns=columns)
-df_acs["GEOID"] = df_acs["state"] + df_acs["county"] + df_acs["tract"]
+df_acs = df_acs.rename(columns={"county subdivision": "cousub"})
+df_acs["GEOID"] = df_acs["state"] + df_acs["county"] + df_acs["cousub"]
+print(df_acs[["state", "county", "cousub", "GEOID"]].head())
 for col in acs_vars.keys():
     df_acs[col] = pd.to_numeric(df_acs[col], errors="coerce")
 df_acs["pct_college_or_higher"] = (
@@ -109,5 +97,6 @@ gdf_json = gdf.to_json()
 # ------------------------
 @app.get("/neighborhoods")
 async def neighborhoods():
-    return JSONResponse(content=gdf_json)
-
+   #return gdf.drop(columns="geometry").fillna("").to_dict(orient="records")
+   return gdf.drop(columns="geometry").fillna("").to_dict(orient="records")
+    
