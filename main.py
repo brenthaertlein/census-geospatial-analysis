@@ -11,7 +11,7 @@ app = FastAPI(title="Jacksonville Neighborhoods API")
 # ------------------------
 # 1. Load TIGER Shapefile
 # ------------------------
-shapefile_path = "tl_2024_12_tract.shp"
+shapefile_path = "./tl_2024_12_tract.shp"
 shapefile_path = os.path.expanduser(shapefile_path)
 gdf = gpd.read_file(shapefile_path)
 gdf = gdf[gdf['COUNTYFP'] == "031"]  # Duval County
