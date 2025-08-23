@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+geopandas
+pandas
+requests
+numpy
+shapely
+pyproj
+fiona
+
